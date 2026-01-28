@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>Nosotros 💖</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: linear-gradient(180deg, #ffdde1, #ee9ca7);
+  height: 100vh;
+  overflow: hidden;
+}
+
+.screen {
+  display: none;
+  height: 100vh;
+  width: 100%;
+  padding: 25px;
+  background: rgba(255,255,255,0.95);
+  text-align: center;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.screen.active { display: flex; }
+
+h1 { font-size: 26px; margin-bottom: 10px; }
+p { font-size: 17px; line-height: 1.4; }
+
+.hearts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.heart {
+  font-size: 42px;
+  cursor: pointer;
+  animation: pulse 1.8s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.heart.used { opacity: 0.35; }
+
+.counter {
+  margin-top: 18px;
+  font-size: 14px;
+  color: #555;
+}
+
+/* CONTENEDOR DEL RECUERDO */
+#memoryBox {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding-bottom: 10px;
+}
+
+/* CAJA DEL TEXTO + IMAGEN */
+.memory-box {
+  margin-top: 20px;
+  animation: fadeUp 0.4s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* IMÁGENES Y VIDEO */
+.memory-img {
+  max-width: 100%;
+  max-height: 40vh;
+  object-fit: contain;
+  border-radius: 20px;
+  margin-top: 15px;
+}
+
+/* TEXTO FINAL */
+#loveText {
+  font-size: 42px;
+  font-weight: bold;
+  color: #e60073;
+  margin-top: 20px;
+  opacity: 0;
+  animation: float 3s ease-in-out infinite;
+}
+
+#loveText.show {
+  opacity: 1;
+}
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+  100% { transform: translateY(0); }
+}
+
+/* LLUVIA */
+.rain {
+  position: absolute;
+  top: -40px;
+  font-size: 24px;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div id="screen1" class="screen active">
+  <h1>Hola amorcito 💕</h1>
+  <p>Esto está hecho con todo mi corazón.</p>
+  <button onclick="goTo(2)">💫Empezar💫</button>
+</div>
+
+<!-- JUEGO -->
+<div id="screen2" class="screen">
+  <h1>Nuestros recuerdos ❤️</h1>
+
+  <div class="hearts">
+    <div class="heart" onclick="heartClick(0)">❤️</div>
+    <div class="heart" onclick="heartClick(1)">💖</div>
+    <div class="heart" onclick="heartClick(2)">💕</div>
+    <div class="heart" onclick="heartClick(3)">💘</div>
+    <div class="heart" onclick="heartClick(4)">💝</div>
+    <div class="heart" onclick="heartClick(5)">💞</div>
+    <div class="heart" onclick="heartClick(6)">❤️</div>
+    <div class="heart" onclick="heartClick(7)">💖</div>
+    <div class="heart" onclick="heartClick(8)">💕</div>
+    <div class="heart" onclick="heartClick(9)">💘</div>
+    <div class="heart" onclick="heartClick(10)">💝</div>
+    <div class="heart" onclick="heartClick(11)">💞</div>
+  </div>
+
+  <div id="counter" class="counter">Recuerdos encontrados: 0 / 12</div>
+  <div id="memoryBox"></div>
+</div>
+
+<!-- SECRETO -->
+<div id="screenSecret" class="screen">
+  <h1>💫</h1>
+  <p>Feliz año y 3 meses mi vida</p>
+  <p>Que sean una infinidad más por favor💝</p>
+
+  <video
+  id="finalVideo"
+  src="https://www.dropbox.com/scl/fi/hugzo6mdvmzdmg7mxooz7/13-videito.mp4?rlkey=oxzp7a6ral35d7ba56nxcbhij&raw=1"
+  class="memory-img"
+  playsinline
+  controls
+></video>
+
+  <div id="loveText">Te amo con todas mis fuerzas, Mi cielo 💝</div>
+</div>
+
+<script>
+let found = 0;
+const total = 12;
+let secretMode = false;
+let input = [];
+
+/* TODOS LOS RECUERDOS TIENEN IMAGEN */
+const memories = [
+  { text:"Esa risa que amo.", img:"https://i.imgur.com/37TEmAA.jpg", audio:null },
+  { text:"El día que todo cambió.", img:"https://i.imgur.com/3MCRqAm.jpg", audio:null },
+  { text:"La distancia nunca fue muro para nosotros.", img:"https://i.imgur.com/lKmNqYE.jpg", audio:"audio1.mp3" },
+  { text:"Un mensaje de amor eterno.", img:"https://i.imgur.com/v9eDwaQ.jpg", audio:null },
+  { text:"Siempre vos.", img:"https://i.imgur.com/wWY18g6.jpg", audio:null },
+  { text:"Este recuerdo es una caricia al alma.", img:"https://i.imgur.com/dY0HwZg.jpg", audio:"audio2.mp3" },
+  { text:"Nuestro idioma.", img:"https://i.imgur.com/vZQCutI.jpg", audio:null },
+  { text:"Una foto que me lleva a un bello lugar.", img:"https://i.imgur.com/7OXUFSz.jpg", audio:null },
+  { text:"El día que tanto anhelaba.", img:"https://i.imgur.com/weumLDK.jpg", audio:"audio3.mp3" },
+  { text:"Siempre quiero quedarme más.", img:"https://i.imgur.com/LyvWRHQ.jpg", audio:null },
+  { text:"Nunca es suficientemente cerca.", img:"https://i.imgur.com/IRx3p5G.jpg", audio:null },
+  { text:"Gracias por estar.", img:"https://i.imgur.com/ajYMkdN.jpg", audio:"audio4.mp3" }
+];
+
+/* COMBINACIÓN SECRETA */
+const secretCode = [1,7,0,10,1,10,1,3];
+
+function goTo(n) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen"+n)?.classList.add("active");
+}
+
+function heartClick(index) {
+  const hearts = document.querySelectorAll(".heart");
+
+  /* MODO SECRETO */
+  if (secretMode) {
+    input.push(index);
+    if (!secretCode.slice(0, input.length).every((v,i)=>v===input[i])) {
+      input = [];
+      return;
+    }
+    if (input.length === secretCode.length) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screenSecret").classList.add("active");
+  startRain();
+
+  setTimeout(() => {
+  const video = document.getElementById("finalVideo");
+  const love = document.getElementById("loveText");
+
+  if (video) {
+    video.play();
+
+    video.onended = () => {
+      if (love) {
+        love.classList.add("show");
+      }
+    };
+  }
+}, 1000);
+
+}
+    return;
+  }
+
+  /* RECUERDOS NORMALES */
+  if (hearts[index].classList.contains("used")) return;
+
+  hearts[index].classList.add("used");
+  found++;
+
+  const m = memories[index];
+  let html = `<div class="memory-box"><p>${m.text}</p>`;
+  html += `<img src="${m.img}" class="memory-img">`;
+  if (m.audio) html += `<audio src="${m.audio}" autoplay></audio>`;
+  html += `</div>`;
+
+  document.getElementById("memoryBox").innerHTML = html;
+
+  if (found === total) {
+    secretMode = true;
+    document.getElementById("counter").innerText =
+      "Sentís que falta algo… Hacé memoria";
+  } else {
+    document.getElementById("counter").innerText =
+      `Recuerdos encontrados: ${found} / ${total}`;
+  }
+}
+
+function startRain() {
+  const screen = document.getElementById("screenSecret");
+  const emojis = ["❤️","💖","💕","💞"];
+  setInterval(() => {
+    const h = document.createElement("div");
+    h.className = "rain";
+    h.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+    h.style.left = Math.random()*100+"vw";
+    h.style.animationDuration = (3+Math.random()*2)+"s";
+    screen.appendChild(h);
+    setTimeout(()=>h.remove(),5000);
+  },300);
+}
+</script>
+
+</body>
+</html>
